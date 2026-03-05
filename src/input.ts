@@ -1,41 +1,49 @@
-import { type GameState } from './renderer.ts';
-import { type Direction } from './types.ts';
+import { type Direction, oppositeDirection } from './types';
+import { type GameState, tick } from './game';
 
 export type InputQueue = {
-  pending: Direction[];
+  directions: Direction[];
+  currentDirection: Direction;
 };
 
-export function createInputQueue(): InputQueue {
-  return { pending: [] };
+export function createInputQueue(initialDirection: Direction): InputQueue {
+  return { directions: [], currentDirection: initialDirection };
 }
 
-export function enqueueDirection(queue: InputQueue, dir: Direction): InputQueue {
-  // Only keep the latest direction to avoid queue buildup
-  return { pending: [dir] };
+export function enqueueDirection(queue: InputQueue, direction: Direction): InputQueue {
+  if (queue.directions.length >= 2) return queue;
+  const lastDir = queue.directions.length > 0
+    ? queue.directions[queue.directions.length - 1]
+    : queue.currentDirection;
+  if (direction === oppositeDirection(lastDir)) return queue;
+  return { ...queue, directions: [...queue.directions, direction] };
+}
+
+export function dequeueDirection(queue: InputQueue): { direction: Direction | null; queue: InputQueue } {
+  if (queue.directions.length === 0) return { direction: null, queue };
+  const [direction, ...rest] = queue.directions;
+  return { direction, queue: { ...queue, directions: rest } };
 }
 
 export function processInput(
-  state: GameState,
+  gameState: GameState,
   queue: InputQueue,
 ): { state: GameState; queue: InputQueue } {
-  if (queue.pending.length === 0 || state.status === 'gameover') {
-    return { state, queue: { pending: [] } };
+  if (gameState.status === 'gameover') return { state: gameState, queue };
+
+  const { direction, queue: nextQueue } = dequeueDirection(queue);
+
+  let state: GameState = gameState;
+  let updatedQueue = nextQueue;
+
+  if (direction !== null) {
+    state = {
+      ...state,
+      snake: { ...state.snake, direction },
+    };
+    updatedQueue = { ...updatedQueue, currentDirection: direction };
   }
 
-  const [dir, ...rest] = queue.pending;
-
-  // Prevent reversing direction
-  const opposite: Record<Direction, Direction> = {
-    UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT',
-  };
-  const currentDir = state.snake.direction;
-  if (opposite[dir] === currentDir) {
-    return { state, queue: { pending: rest } };
-  }
-
-  const newState: GameState = state.status === 'playing'
-    ? { ...state, snake: { ...state.snake, direction: dir } }
-    : state;
-
-  return { state: newState, queue: { pending: rest } };
+  state = tick(state);
+  return { state, queue: updatedQueue };
 }
