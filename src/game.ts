@@ -1,63 +1,66 @@
-import { type GameState } from './renderer.ts';
-import { type Direction } from './types.ts';
+import type { Snake } from './snake.ts';
+import { createSnake, moveSnake, growSnake, snakeCollidesWithSelf, snakeHead } from './snake.ts';
+import type { Food } from './food.ts';
+import { spawnFood, isFoodEaten } from './food.ts';
+import type { GridConfig } from './grid.ts';
+import { createGrid, isInBounds } from './grid.ts';
 
-export type { GameState };
+export type { Snake, Food, GridConfig };
 
-export function createGame(width: number, height: number): GameState {
-  const midX = Math.floor(width / 2);
-  const midY = Math.floor(height / 2);
-  return {
-    status: 'playing',
-    grid: { width, height },
-    snake: {
-      segments: [{ x: midX, y: midY }],
-      direction: 'RIGHT' as Direction,
-    },
-    food: { position: { x: Math.floor(width / 4), y: midY } },
-    score: 0,
-  };
+export type PlayingState = {
+  status: 'playing';
+  snake: Snake;
+  food: Food;
+  grid: GridConfig;
+  score: number;
+};
+
+export type GameOverState = {
+  status: 'gameover';
+  snake: Snake;
+  grid: GridConfig;
+  score: number;
+  reason: string;
+};
+
+export type GameState = PlayingState | GameOverState;
+
+export function createGame(gridWidth: number, gridHeight: number): GameState {
+  const grid = createGrid(gridWidth, gridHeight);
+  const center = { x: Math.floor(gridWidth / 2), y: Math.floor(gridHeight / 2) };
+  const snake = createSnake(center, 'RIGHT', 3);
+  const food = spawnFood(grid, snake.body);
+  if (!food) throw new Error('Could not spawn initial food');
+  return { status: 'playing', snake, food, grid, score: 0 };
 }
 
 export function tick(state: GameState): GameState {
   if (state.status === 'gameover') return state;
 
   const { snake, grid, food, score } = state;
-  const head = snake.segments[0];
 
-  // Move head
-  let newHead: { x: number; y: number };
-  switch (snake.direction) {
-    case 'UP':    newHead = { x: head.x, y: head.y - 1 }; break;
-    case 'DOWN':  newHead = { x: head.x, y: head.y + 1 }; break;
-    case 'LEFT':  newHead = { x: head.x - 1, y: head.y }; break;
-    case 'RIGHT': newHead = { x: head.x + 1, y: head.y }; break;
-  }
+  // Move snake forward (without growing) to get new head position
+  const movedSnake = moveSnake(snake);
+  const newHead = snakeHead(movedSnake);
 
   // Wall collision
-  if (newHead.x < 0 || newHead.x >= grid.width || newHead.y < 0 || newHead.y >= grid.height) {
-    return { ...state, status: 'gameover', reason: 'hit wall' };
+  if (!isInBounds(newHead, grid)) {
+    return { status: 'gameover', snake: movedSnake, grid, score, reason: 'wall' };
   }
 
-  // Self collision (exclude tail which moves away)
-  const newSegments = [newHead, ...snake.segments];
-  const ateFood = newHead.x === food.position.x && newHead.y === food.position.y;
-  if (!ateFood) newSegments.pop();
+  // Check food after moving
+  const ateFood = isFoodEaten(food, newHead);
 
-  const selfCollision = newSegments.slice(1).some(s => s.x === newHead.x && s.y === newHead.y);
-  if (selfCollision) {
-    return { ...state, status: 'gameover', reason: 'hit self' };
+  // Grow snake if food eaten (replaces the move we already did)
+  const finalSnake = ateFood ? growSnake(snake) : movedSnake;
+
+  // Self collision (check after deciding grow vs move)
+  if (snakeCollidesWithSelf(finalSnake)) {
+    return { status: 'gameover', snake: finalSnake, grid, score, reason: 'self' };
   }
 
-  const newScore = ateFood ? score + 10 : score;
-  const newFood = ateFood
-    ? { position: { x: Math.floor(Math.random() * grid.width), y: Math.floor(Math.random() * grid.height) } }
-    : food;
+  const newScore = ateFood ? score + food.value : score;
+  const newFood = ateFood ? (spawnFood(grid, finalSnake.body) ?? food) : food;
 
-  return {
-    status: 'playing',
-    grid,
-    snake: { segments: newSegments, direction: snake.direction },
-    food: newFood,
-    score: newScore,
-  };
+  return { status: 'playing', snake: finalSnake, food: newFood, grid, score: newScore };
 }

@@ -6,8 +6,8 @@ describe("renderGame", () => {
     const state: GameState = {
       status: "playing",
       grid: { width: 3, height: 3 },
-      snake: { segments: [{ x: 1, y: 1 }], direction: "RIGHT" },
-      food: { position: { x: 0, y: 0 } },
+      snake: { body: [{ x: 1, y: 1 }], direction: "RIGHT" },
+      food: { position: { x: 0, y: 0 }, value: 1 },
       score: 0,
     };
 
@@ -30,14 +30,14 @@ describe("renderGame", () => {
       status: "playing",
       grid: { width: 4, height: 3 },
       snake: {
-        segments: [
+        body: [
           { x: 2, y: 1 },
           { x: 1, y: 1 },
           { x: 0, y: 1 },
         ],
         direction: "RIGHT",
       },
-      food: { position: { x: 3, y: 0 } },
+      food: { position: { x: 3, y: 0 }, value: 1 },
       score: 10,
     };
 
@@ -58,8 +58,8 @@ describe("renderGame", () => {
     const state: GameState = {
       status: "playing",
       grid: { width: 3, height: 3 },
-      snake: { segments: [{ x: 1, y: 1 }], direction: "UP" },
-      food: { position: { x: 0, y: 0 } },
+      snake: { body: [{ x: 1, y: 1 }], direction: "UP" },
+      food: { position: { x: 0, y: 0 }, value: 1 },
       score: 0,
     };
 
@@ -75,8 +75,7 @@ describe("renderGame", () => {
     const state: GameState = {
       status: "gameover",
       grid: { width: 3, height: 3 },
-      snake: { segments: [{ x: 0, y: 0 }], direction: "LEFT" },
-      food: { position: { x: 2, y: 2 } },
+      snake: { body: [{ x: 0, y: 0 }], direction: "LEFT" },
       score: 42,
       reason: "wall",
     };
@@ -91,14 +90,13 @@ describe("renderGame", () => {
     const state: GameState = {
       status: "gameover",
       grid: { width: 3, height: 3 },
-      snake: { segments: [{ x: 1, y: 1 }], direction: "UP" },
-      food: { position: { x: 0, y: 0 } },
+      snake: { body: [{ x: 1, y: 1 }], direction: "UP" },
       score: 0,
       reason: "self",
     };
 
     const lines = renderGame(state).split("\n");
-    // Row 0 (y=0): food not shown in gameover
+    // Row 0 (y=0): no food shown in gameover
     expect(lines[1]).toBe("|...|");
   });
 });

@@ -81,11 +81,11 @@ describe('processInput', () => {
   it('with empty queue ticks game with current direction', () => {
     const state = createGame(10, 10);
     const q = createInputQueue('RIGHT');
-    const headBefore = state.snake.segments[0];
+    const headBefore = state.snake.body[0];
     const result = processInput(state, q);
     expect(result.state.status).toBe('playing');
     // snake should have moved
-    expect(result.state.snake.segments[0]).not.toEqual(headBefore);
+    expect(result.state.snake.body[0]).not.toEqual(headBefore);
   });
 
   it('on gameover state returns unchanged', () => {

@@ -62,8 +62,8 @@ describe('scripted game: score increases on food eaten', () => {
     const craftedState: GameState = {
       status: 'playing',
       grid: { width: 5, height: 5 },
-      snake: { segments: [{ x: 1, y: 2 }], direction: 'RIGHT' },
-      food: { position: { x: 2, y: 2 } },
+      snake: { body: [{ x: 1, y: 2 }], direction: 'RIGHT' },
+      food: { position: { x: 2, y: 2 }, value: 1 },
       score: 0,
     };
 
@@ -79,8 +79,8 @@ describe('scripted game: wall collision causes game over', () => {
     const state: GameState = {
       status: 'playing',
       grid: { width: 5, height: 5 },
-      snake: { segments: [{ x: 4, y: 2 }], direction: 'RIGHT' },
-      food: { position: { x: 0, y: 0 } },
+      snake: { body: [{ x: 4, y: 2 }], direction: 'RIGHT' },
+      food: { position: { x: 0, y: 0 }, value: 1 },
       score: 0,
     };
 
@@ -96,8 +96,8 @@ describe('scripted game: wall collision causes game over', () => {
     const state: GameState = {
       status: 'playing',
       grid: { width: 5, height: 5 },
-      snake: { segments: [{ x: 2, y: 0 }], direction: 'UP' },
-      food: { position: { x: 4, y: 4 } },
+      snake: { body: [{ x: 2, y: 0 }], direction: 'UP' },
+      food: { position: { x: 4, y: 4 }, value: 1 },
       score: 0,
     };
 
@@ -142,8 +142,7 @@ describe('scripted game: multi-tick sequence', () => {
     const state: GameState = {
       status: 'gameover',
       grid: { width: 5, height: 5 },
-      snake: { segments: [{ x: 5, y: 2 }], direction: 'RIGHT' },
-      food: { position: { x: 0, y: 0 } },
+      snake: { body: [{ x: 5, y: 2 }], direction: 'RIGHT' },
       score: 42,
       reason: 'hit wall',
     };
