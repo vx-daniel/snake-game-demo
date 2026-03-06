@@ -99,3 +99,9 @@
 {"event":"end","sessionId":"005-1772755230651","pid":476475,"timestamp":"2026-03-06T00:01:24.811Z","streamEndOffset":77476,"inputTokens":18703,"outputTokens":25,"iterations":1,"durationSeconds":54,"finalContextSize":18703}
 {"event":"auto_end","sessionId":"auto-1772755230639","pid":476475,"timestamp":"2026-03-06T00:01:24.814Z","issueCount":1}
 {"event":"auto_run_end","autoRunId":"run-1772755230639","endedAt":"2026-03-06T00:01:24.814Z","result":"ok"}
+{"event":"end","sessionId":"005-1772754971983","pid":476475,"timestamp":"2026-03-06T00:02:14.515Z","streamEndOffset":357358,"inputTokens":62970,"outputTokens":25,"iterations":1,"durationSeconds":362,"finalContextSize":62970}
+{"event":"auto_end","sessionId":"auto-1772754971971","pid":476475,"timestamp":"2026-03-06T00:02:14.517Z","issueCount":1}
+{"event":"auto_run_end","autoRunId":"run-1772754971972","endedAt":"2026-03-06T00:02:14.517Z","result":"ok"}
+{"event":"end","sessionId":"005-1772754611955","pid":476475,"timestamp":"2026-03-06T00:02:18.678Z","streamEndOffset":384930,"inputTokens":64171,"outputTokens":25,"iterations":1,"durationSeconds":726,"finalContextSize":64171}
+{"event":"auto_end","sessionId":"auto-1772753656621","pid":476475,"timestamp":"2026-03-06T00:02:18.679Z","issueCount":16}
+{"event":"auto_run_end","autoRunId":"run-1772753656621","endedAt":"2026-03-06T00:02:18.679Z","result":"ok"}
