@@ -55,7 +55,7 @@ export function startGame(tickMs = 150): void {
   process.stdin.setEncoding('utf8');
 
   let state = createGame(20, 15);
-  let queue = createInputQueue();
+  let queue = createInputQueue('RIGHT');
   let awaitingPlayAgain = false;
   let intervalId: ReturnType<typeof setInterval> | null = null;
 
