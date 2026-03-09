@@ -173,4 +173,12 @@ describe("HTML integration", () => {
     ).text()
     expect(html).toContain('<script type="module" src="main.js">')
   })
+
+  test("index.html contains play-again button", async () => {
+    const html = await Bun.file(
+      new URL("../src/public/index.html", import.meta.url).pathname
+    ).text()
+    expect(html).toContain('id="play-again"')
+    expect(html).toContain("Play Again")
+  })
 })

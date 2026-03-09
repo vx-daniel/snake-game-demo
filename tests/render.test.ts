@@ -22,6 +22,13 @@ function createMockCtx() {
     moveTo(...args: number[]) { calls.push({ method: "moveTo", args }) },
     lineTo(...args: number[]) { calls.push({ method: "lineTo", args }) },
     stroke() { calls.push({ method: "stroke", args: [] }) },
+    set font(v: string) { props.font = v; calls.push({ method: "set:font", args: [v] }) },
+    get font() { return props.font as string },
+    set textAlign(v: string) { props.textAlign = v; calls.push({ method: "set:textAlign", args: [v] }) },
+    get textAlign() { return props.textAlign as string },
+    set textBaseline(v: string) { props.textBaseline = v; calls.push({ method: "set:textBaseline", args: [v] }) },
+    get textBaseline() { return props.textBaseline as string },
+    fillText(...args: unknown[]) { calls.push({ method: "fillText", args }) },
   }
 }
 
@@ -304,6 +311,61 @@ describe("render", () => {
       expect(foodStyleIdx).toBeGreaterThan(gridStyleIdx)
       expect(bodyStyleIdx).toBeGreaterThan(foodStyleIdx)
       expect(headStyleIdx).toBeGreaterThan(bodyStyleIdx)
+    })
+  })
+
+  describe("game over overlay", () => {
+    test("draws semi-transparent overlay when gameOver is true", () => {
+      const ctx = createMockCtx()
+      const state = { ...initGame(), gameOver: true, lives: 0, score: 42 }
+      render(ctx as unknown as CanvasRenderingContext2D, state)
+      // Overlay is a fillRect covering the full canvas with semi-transparent fill
+      const overlayFill = ctx.calls.find(
+        (c) => c.method === "set:fillStyle" && typeof c.args[0] === "string" && (c.args[0] as string).startsWith("rgba(")
+      )
+      expect(overlayFill).toBeDefined()
+      // Full canvas fillRect after the overlay fill style
+      const overlayIdx = ctx.calls.indexOf(overlayFill!)
+      const rectAfter = ctx.calls.slice(overlayIdx).find((c) => c.method === "fillRect")
+      expect(rectAfter!.args).toEqual([0, 0, GRID_SIZE * CELL_SIZE, GRID_SIZE * CELL_SIZE])
+    })
+
+    test("draws 'GAME OVER' text when gameOver is true", () => {
+      const ctx = createMockCtx()
+      const state = { ...initGame(), gameOver: true, lives: 0, score: 42 }
+      render(ctx as unknown as CanvasRenderingContext2D, state)
+      const gameOverText = ctx.calls.find(
+        (c) => c.method === "fillText" && c.args[0] === "GAME OVER"
+      )
+      expect(gameOverText).toBeDefined()
+    })
+
+    test("draws final score when gameOver is true", () => {
+      const ctx = createMockCtx()
+      const state = { ...initGame(), gameOver: true, lives: 0, score: 42 }
+      render(ctx as unknown as CanvasRenderingContext2D, state)
+      const scoreText = ctx.calls.find(
+        (c) => c.method === "fillText" && typeof c.args[0] === "string" && (c.args[0] as string).includes("42")
+      )
+      expect(scoreText).toBeDefined()
+    })
+
+    test("does not draw overlay when gameOver is false", () => {
+      const ctx = createMockCtx()
+      const state = initGame() // gameOver: false
+      render(ctx as unknown as CanvasRenderingContext2D, state)
+      const fillTextCalls = ctx.calls.filter((c) => c.method === "fillText")
+      expect(fillTextCalls).toHaveLength(0)
+    })
+
+    test("text is horizontally centered on canvas", () => {
+      const ctx = createMockCtx()
+      const state = { ...initGame(), gameOver: true, lives: 0 }
+      render(ctx as unknown as CanvasRenderingContext2D, state)
+      const alignCall = ctx.calls.find(
+        (c) => c.method === "set:textAlign" && c.args[0] === "center"
+      )
+      expect(alignCall).toBeDefined()
     })
   })
 })

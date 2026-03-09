@@ -35,3 +35,28 @@ body {
   display: block;
   box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
 }
+
+#canvas-wrapper {
+  position: relative;
+}
+
+#play-again {
+  display: none;
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 24px;
+  font-family: monospace;
+  font-size: 16px;
+  background: #00ff41;
+  color: #0f0f23;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+#play-again:hover {
+  background: #00cc33;
+}
