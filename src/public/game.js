@@ -87,3 +87,22 @@ export function initGame() {
     gameOver: false,
   }
 }
+
+/**
+ * Handle a death event: decrement lives, reset snake position and direction,
+ * preserve score and food, and set gameOver when lives reach 0.
+ * Pure function — does not mutate the input state.
+ * @param {object} state - current game state
+ * @returns {object} new game state after death
+ */
+export function handleDeath(state) {
+  const lives = state.lives - 1
+  const { snake, direction } = resetSnake()
+  return {
+    ...state,
+    snake,
+    direction,
+    lives,
+    gameOver: lives === 0,
+  }
+}
