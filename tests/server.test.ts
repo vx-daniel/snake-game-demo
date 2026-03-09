@@ -1,7 +1,7 @@
-import { describe, test, expect, afterAll } from "bun:test";
-import { SERVER_PORT, handleRequest } from "../src/server";
-import path from "path";
+import { afterAll, describe, expect, test } from "bun:test";
 import fs from "fs";
+import path from "path";
+import { handleRequest, SERVER_PORT } from "../src/server";
 
 describe("server", () => {
   test("SERVER_PORT is 4200", () => {
@@ -26,10 +26,7 @@ describe("server", () => {
 
   test("handleRequest serves static files from public/", async () => {
     // Write a temporary test asset into src/public/
-    const publicDir = path.join(
-      import.meta.dir,
-      "../src/public"
-    );
+    const publicDir = path.join(import.meta.dir, "../src/public");
     const tmpFile = path.join(publicDir, "_test_asset.txt");
     fs.writeFileSync(tmpFile, "hello-static");
     try {
@@ -62,10 +59,9 @@ describe("server integration", () => {
   let server: ReturnType<typeof Bun.serve>;
 
   test("real server responds with HTML on GET /", async () => {
-    const { handleRequest: handler, SERVER_PORT: port } = await import(
-      "../src/server"
-    );
-    server = Bun.serve({ port, fetch: handler });
+    const { handleRequest: handler } = await import("../src/server");
+    // Use port 0 so the OS picks an available port (avoids conflicts with other processes)
+    server = Bun.serve({ port: 0, fetch: handler });
     const res = await fetch(`http://localhost:${server.port}/`);
     expect(res.status).toBe(200);
     const body = await res.text();

@@ -4,9 +4,13 @@
   "type": "module",
   "scripts": {
     "test": "bun test",
-    "start": "bun run src/index.ts"
+    "start": "bun run src/index.ts",
+    "build": "tsc --noEmit",
+    "check": "biome check src/ tests/"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@biomejs/biome": "^2.4.6",
+    "@types/bun": "latest",
+    "typescript": "^5.9.3"
   }
 }

@@ -1,4 +1,4 @@
-import { SERVER_PORT, handleRequest } from "./server";
+import { handleRequest, SERVER_PORT } from "./server";
 
 const server = Bun.serve({
   port: SERVER_PORT,
