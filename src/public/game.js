@@ -33,7 +33,9 @@ export function resetSnake() {
  * @returns {{x: number, y: number}}
  */
 export function spawnFood(snake, gridSize) {
-  const maxAttempts = gridSize * gridSize
+  // Use a generous attempt limit: 100× the grid area gives P(failure) < e^-100 ≈ 0
+  // even when only one empty cell remains. gridSize*gridSize would only give ~63%.
+  const maxAttempts = gridSize * gridSize * 100
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const x = Math.floor(Math.random() * gridSize)
     const y = Math.floor(Math.random() * gridSize)
