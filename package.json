@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "build": "tsc --noEmit",
+    "check": "biome check .",
     "test": "bun test",
     "start": "bun run src/index.ts"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@biomejs/biome": "^2.4.6",
+    "@types/bun": "latest",
+    "typescript": "^5.9.3"
   }
 }

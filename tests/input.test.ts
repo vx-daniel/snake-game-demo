@@ -1,10 +1,10 @@
-import { describe, test, expect } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import {
   changeDirection,
-  keyToDirection,
   createInputQueue,
-  enqueueDirection,
   dequeueDirection,
+  enqueueDirection,
+  keyToDirection,
 } from "../src/input";
 
 describe("changeDirection", () => {

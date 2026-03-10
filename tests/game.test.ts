@@ -1,10 +1,10 @@
-import { describe, test, expect } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import {
-  GRID_WIDTH,
-  GRID_HEIGHT,
   CELL_SIZE,
-  resetSnake,
+  GRID_HEIGHT,
+  GRID_WIDTH,
   initGame,
+  resetSnake,
 } from "../src/game";
 
 describe("grid constants", () => {

@@ -1,21 +1,17 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test } from "bun:test";
 import {
-  spawnFood,
   checkEating,
-  moveSnake,
-  initGame,
-  GRID_WIDTH,
-  GRID_HEIGHT,
   type GameState,
+  GRID_HEIGHT,
+  GRID_WIDTH,
+  initGame,
+  moveSnake,
   type Point,
-} from '../src/game';
+  spawnFood,
+} from "../src/game";
 
 // Helper: build a snake that fills all cells of a WxH grid except the given exclusion
-function fillGrid(
-  width: number,
-  height: number,
-  exclude?: Point,
-): Point[] {
+function fillGrid(width: number, height: number, exclude?: Point): Point[] {
   const cells: Point[] = [];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -27,32 +23,41 @@ function fillGrid(
   return cells;
 }
 
-describe('spawnFood', () => {
-  test('returns a point within grid bounds', () => {
-    const { snake } = { snake: [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }] };
+describe("spawnFood", () => {
+  test("returns a point within grid bounds", () => {
+    const { snake } = {
+      snake: [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 },
+      ],
+    };
     const grid = { width: GRID_WIDTH, height: GRID_HEIGHT };
     const result = spawnFood(snake, grid);
     expect(result).not.toBeNull();
-    expect(result!.x).toBeGreaterThanOrEqual(0);
-    expect(result!.x).toBeLessThan(GRID_WIDTH);
-    expect(result!.y).toBeGreaterThanOrEqual(0);
-    expect(result!.y).toBeLessThan(GRID_HEIGHT);
+    expect(result?.x).toBeGreaterThanOrEqual(0);
+    expect(result?.x).toBeLessThan(GRID_WIDTH);
+    expect(result?.y).toBeGreaterThanOrEqual(0);
+    expect(result?.y).toBeLessThan(GRID_HEIGHT);
   });
 
-  test('returns a point not occupied by the snake', () => {
+  test("returns a point not occupied by the snake", () => {
     // Build a snake occupying 10 cells
-    const snake: Point[] = Array.from({ length: 10 }, (_, i) => ({ x: i, y: 0 }));
+    const snake: Point[] = Array.from({ length: 10 }, (_, i) => ({
+      x: i,
+      y: 0,
+    }));
     const grid = { width: GRID_WIDTH, height: GRID_HEIGHT };
-    const snakeSet = new Set(snake.map(p => `${p.x},${p.y}`));
+    const snakeSet = new Set(snake.map((p) => `${p.x},${p.y}`));
     // Stress test — call 50 times
     for (let i = 0; i < 50; i++) {
       const result = spawnFood(snake, grid);
       expect(result).not.toBeNull();
-      expect(snakeSet.has(`${result!.x},${result!.y}`)).toBe(false);
+      expect(snakeSet.has(`${result?.x},${result?.y}`)).toBe(false);
     }
   });
 
-  test('returns the only empty cell on a nearly-full 3×3 grid', () => {
+  test("returns the only empty cell on a nearly-full 3×3 grid", () => {
     const grid = { width: 3, height: 3 };
     // Fill all cells except (2, 2)
     const snake = fillGrid(3, 3, { x: 2, y: 2 });
@@ -61,7 +66,7 @@ describe('spawnFood', () => {
     expect(result).toEqual({ x: 2, y: 2 });
   });
 
-  test('returns null when grid is completely full', () => {
+  test("returns null when grid is completely full", () => {
     const grid = { width: 3, height: 3 };
     const snake = fillGrid(3, 3); // all 9 cells occupied
     expect(snake).toHaveLength(9);
@@ -70,8 +75,8 @@ describe('spawnFood', () => {
   });
 });
 
-describe('checkEating', () => {
-  test('returns false when head is not on food', () => {
+describe("checkEating", () => {
+  test("returns false when head is not on food", () => {
     const state: GameState = initGame(); // head at (10,10), food at (15,15)
     const grid = { width: GRID_WIDTH, height: GRID_HEIGHT };
     const before = { score: state.score, shouldGrow: state.shouldGrow };
@@ -81,14 +86,14 @@ describe('checkEating', () => {
     expect(state.shouldGrow).toBe(before.shouldGrow);
   });
 
-  test('returns true when head is on food', () => {
+  test("returns true when head is on food", () => {
     const state: GameState = initGame();
     state.food = { ...state.snake[0] }; // place food on head
     const grid = { width: GRID_WIDTH, height: GRID_HEIGHT };
     expect(checkEating(state, grid)).toBe(true);
   });
 
-  test('increments score by 10', () => {
+  test("increments score by 10", () => {
     const state: GameState = initGame();
     state.food = { ...state.snake[0] };
     const grid = { width: GRID_WIDTH, height: GRID_HEIGHT };
@@ -96,7 +101,7 @@ describe('checkEating', () => {
     expect(state.score).toBe(10);
   });
 
-  test('sets shouldGrow to true', () => {
+  test("sets shouldGrow to true", () => {
     const state: GameState = initGame();
     state.food = { ...state.snake[0] };
     const grid = { width: GRID_WIDTH, height: GRID_HEIGHT };
@@ -104,16 +109,16 @@ describe('checkEating', () => {
     expect(state.shouldGrow).toBe(true);
   });
 
-  test('spawns new food not on the snake', () => {
+  test("spawns new food not on the snake", () => {
     const state: GameState = initGame();
     state.food = { ...state.snake[0] };
     const grid = { width: GRID_WIDTH, height: GRID_HEIGHT };
     checkEating(state, grid);
-    const snakeSet = new Set(state.snake.map(p => `${p.x},${p.y}`));
+    const snakeSet = new Set(state.snake.map((p) => `${p.x},${p.y}`));
     expect(snakeSet.has(`${state.food.x},${state.food.y}`)).toBe(false);
   });
 
-  test('snake grows by one segment on next move after eating', () => {
+  test("snake grows by one segment on next move after eating", () => {
     const state: GameState = initGame(); // snake length 3
     state.food = { ...state.snake[0] };
     const grid = { width: GRID_WIDTH, height: GRID_HEIGHT };
@@ -123,7 +128,7 @@ describe('checkEating', () => {
     expect(state.snake).toHaveLength(lengthBefore + 1);
   });
 
-  test('accumulates score across multiple eatings', () => {
+  test("accumulates score across multiple eatings", () => {
     const state: GameState = initGame();
     const grid = { width: GRID_WIDTH, height: GRID_HEIGHT };
     // First eating
@@ -137,7 +142,7 @@ describe('checkEating', () => {
     expect(state.score).toBe(20);
   });
 
-  test('preserves food position when grid is full (win condition)', () => {
+  test("preserves food position when grid is full (win condition)", () => {
     // 3×3 grid; snake fills all 9 cells with head at the food position
     const foodPos: Point = { x: 2, y: 2 };
     // Build 9-segment snake: head at foodPos, body fills remaining 8 cells
@@ -145,7 +150,7 @@ describe('checkEating', () => {
     expect(snake).toHaveLength(9); // covers every cell in the 3×3 grid
     const state: GameState = {
       snake,
-      direction: 'right',
+      direction: "right",
       food: { ...foodPos },
       score: 0,
       lives: 3,
