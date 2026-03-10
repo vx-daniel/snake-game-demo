@@ -16,10 +16,10 @@ export function createServer(port: number) {
 
 if (import.meta.main) {
   await Bun.build({
-    entrypoints: ['src/main.ts'],
-    outdir: './src/public',
-    naming: 'bundle.[ext]',
-    target: 'browser',
+    entrypoints: ["src/main.ts"],
+    outdir: "./src/public",
+    naming: "bundle.[ext]",
+    target: "browser",
   });
   const server = createServer(4200);
   console.log(`Server running at http://localhost:${server.port}`);

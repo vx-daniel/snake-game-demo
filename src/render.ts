@@ -1,6 +1,9 @@
-import { type GameState, CELL_SIZE, GRID_WIDTH, GRID_HEIGHT } from './game';
+import { CELL_SIZE, type GameState, GRID_HEIGHT, GRID_WIDTH } from "./game";
 
-export function renderGameOver(ctx: CanvasRenderingContext2D, state: GameState): void {
+export function renderGameOver(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+): void {
   const canvasW = GRID_WIDTH * CELL_SIZE;
   const canvasH = GRID_HEIGHT * CELL_SIZE;
 
@@ -8,37 +11,41 @@ export function renderGameOver(ctx: CanvasRenderingContext2D, state: GameState):
 
   // Semi-transparent dark overlay
   ctx.globalAlpha = 0.75;
-  ctx.fillStyle = '#000000';
+  ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, canvasW, canvasH);
 
   // Reset alpha for text
   ctx.globalAlpha = 1;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
 
   // "GAME OVER" title
   ctx.font = 'bold 48px "Courier New", monospace';
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText('GAME OVER', canvasW / 2, canvasH / 2 - 40);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("GAME OVER", canvasW / 2, canvasH / 2 - 40);
 
   // Final score
   ctx.font = 'bold 24px "Courier New", monospace';
-  ctx.fillStyle = '#4caf50';
+  ctx.fillStyle = "#4caf50";
   ctx.fillText(`Score: ${state.score}`, canvasW / 2, canvasH / 2 + 10);
 
   // Play again instruction
   ctx.font = '18px "Courier New", monospace';
-  ctx.fillStyle = '#aaaaaa';
-  ctx.fillText('Press Enter or Click to Play Again', canvasW / 2, canvasH / 2 + 50);
+  ctx.fillStyle = "#aaaaaa";
+  ctx.fillText(
+    "Press Enter or Click to Play Again",
+    canvasW / 2,
+    canvasH / 2 + 50,
+  );
 
   ctx.restore();
 }
 
-export const COLOR_BG = '#1a1a1a';
-export const COLOR_GRID = '#222222';
-export const COLOR_HEAD = '#2d5016';
-export const COLOR_BODY = '#7cb342';
-export const COLOR_FOOD = '#ff0000';
+export const COLOR_BG = "#1a1a1a";
+export const COLOR_GRID = "#222222";
+export const COLOR_HEAD = "#2d5016";
+export const COLOR_BODY = "#7cb342";
+export const COLOR_FOOD = "#ff0000";
 
 export function render(ctx: CanvasRenderingContext2D, state: GameState): void {
   const canvasW = GRID_WIDTH * CELL_SIZE;

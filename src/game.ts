@@ -49,10 +49,18 @@ export function moveSnake(state: GameState): void {
   const newHead: Point = { x: head.x, y: head.y };
 
   switch (state.direction) {
-    case "up":    newHead.y -= 1; break;
-    case "down":  newHead.y += 1; break;
-    case "left":  newHead.x -= 1; break;
-    case "right": newHead.x += 1; break;
+    case "up":
+      newHead.y -= 1;
+      break;
+    case "down":
+      newHead.y += 1;
+      break;
+    case "left":
+      newHead.x -= 1;
+      break;
+    case "right":
+      newHead.x += 1;
+      break;
   }
 
   state.snake.unshift(newHead);
@@ -85,7 +93,7 @@ export function spawnFood(
   snake: Point[],
   gridSize: { width: number; height: number },
 ): Point | null {
-  const occupied = new Set(snake.map(p => `${p.x},${p.y}`));
+  const occupied = new Set(snake.map((p) => `${p.x},${p.y}`));
   const empty: Point[] = [];
   for (let y = 0; y < gridSize.height; y++) {
     for (let x = 0; x < gridSize.width; x++) {

@@ -1,13 +1,13 @@
-import { initGame, CELL_SIZE, GRID_WIDTH, GRID_HEIGHT } from './game';
-import type { Direction } from './game';
-import { render } from './render';
-import { keyToDirection, enqueueDirection } from './input';
-import { tick, TICK_INTERVAL_MS } from './game-loop';
+import type { Direction } from "./game";
+import { CELL_SIZE, GRID_HEIGHT, GRID_WIDTH, initGame } from "./game";
+import { TICK_INTERVAL_MS, tick } from "./game-loop";
+import { enqueueDirection, keyToDirection } from "./input";
+import { render } from "./render";
 
-const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
-const ctx = canvas.getContext('2d')!;
-const scoreEl = document.getElementById('score-display')!;
-const livesEl = document.getElementById('lives-display')!;
+const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
+const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+const scoreEl = document.getElementById("score-display") as HTMLElement;
+const livesEl = document.getElementById("lives-display") as HTMLElement;
 
 // Ensure canvas dimensions match grid
 canvas.width = GRID_WIDTH * CELL_SIZE;
@@ -32,8 +32,8 @@ function restart(): void {
   });
 }
 
-document.addEventListener('keydown', (e: KeyboardEvent) => {
-  if (state.gameOver && e.key === 'Enter') {
+document.addEventListener("keydown", (e: KeyboardEvent) => {
+  if (state.gameOver && e.key === "Enter") {
     restart();
     return;
   }
@@ -47,7 +47,7 @@ document.addEventListener('keydown', (e: KeyboardEvent) => {
   }
 });
 
-canvas.addEventListener('click', () => {
+canvas.addEventListener("click", () => {
   if (state.gameOver) {
     restart();
   }

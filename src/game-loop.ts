@@ -1,13 +1,13 @@
-import type { GameState, Direction } from './game';
+import type { Direction, GameState } from "./game";
 import {
-  moveSnake,
-  checkWallCollision,
-  checkSelfCollision,
-  handleDeath,
   checkEating,
-  GRID_WIDTH,
+  checkSelfCollision,
+  checkWallCollision,
   GRID_HEIGHT,
-} from './game';
+  GRID_WIDTH,
+  handleDeath,
+  moveSnake,
+} from "./game";
 
 export const TICK_INTERVAL_MS = 125; // 8 ticks/sec
 
@@ -34,7 +34,10 @@ export function tick(state: GameState, inputQueue: Direction[]): Direction[] {
   return inputQueue;
 }
 
-export function shouldTick(accumulated: number): { tick: boolean; remaining: number } {
+export function shouldTick(accumulated: number): {
+  tick: boolean;
+  remaining: number;
+} {
   if (accumulated >= TICK_INTERVAL_MS) {
     return { tick: true, remaining: accumulated - TICK_INTERVAL_MS };
   }
