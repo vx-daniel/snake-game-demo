@@ -20,7 +20,23 @@ let lastTime = 0;
 
 const MAX_TICKS_PER_FRAME = 3;
 
+function restart(): void {
+  state = initGame();
+  inputQueue = [];
+  accumulated = 0;
+  render(ctx, state);
+  updateHud();
+  requestAnimationFrame((timestamp: number) => {
+    lastTime = timestamp;
+    loop(timestamp);
+  });
+}
+
 document.addEventListener('keydown', (e: KeyboardEvent) => {
+  if (state.gameOver && e.key === 'Enter') {
+    restart();
+    return;
+  }
   const dir = keyToDirection(e.key);
   if (dir) {
     // enqueueDirection(queue, currentDir, newDir) — currentDir is the
@@ -28,6 +44,12 @@ document.addEventListener('keydown', (e: KeyboardEvent) => {
     // checks against the last queued direction.
     inputQueue = enqueueDirection(inputQueue, state.direction, dir);
     e.preventDefault();
+  }
+});
+
+canvas.addEventListener('click', () => {
+  if (state.gameOver) {
+    restart();
   }
 });
 
