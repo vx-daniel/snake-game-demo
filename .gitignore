@@ -3,3 +3,4 @@ dist/
 issues/
 plans/
 .barf/
+src/public/bundle.js

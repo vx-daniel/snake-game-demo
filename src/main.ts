@@ -5,9 +5,15 @@ import { enqueueDirection, keyToDirection } from "./input";
 import { render } from "./render";
 
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
-const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
-const scoreEl = document.getElementById("score-display") as HTMLElement;
-const livesEl = document.getElementById("lives-display") as HTMLElement;
+const ctxRaw = canvas.getContext("2d");
+if (!ctxRaw) throw new Error("Canvas 2d context unavailable");
+const ctx: CanvasRenderingContext2D = ctxRaw;
+const scoreElRaw = document.getElementById("score-display");
+if (!scoreElRaw) throw new Error("Missing #score-display element");
+const scoreEl: HTMLElement = scoreElRaw;
+const livesElRaw = document.getElementById("lives-display");
+if (!livesElRaw) throw new Error("Missing #lives-display element");
+const livesEl: HTMLElement = livesElRaw;
 
 // Ensure canvas dimensions match grid
 canvas.width = GRID_WIDTH * CELL_SIZE;
