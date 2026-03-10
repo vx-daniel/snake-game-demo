@@ -80,3 +80,35 @@ export function checkSelfCollision(snake: Point[]): boolean {
   const head = snake[0];
   return snake.some((seg, i) => i > 0 && seg.x === head.x && seg.y === head.y);
 }
+
+export function spawnFood(
+  snake: Point[],
+  gridSize: { width: number; height: number },
+): Point | null {
+  const occupied = new Set(snake.map(p => `${p.x},${p.y}`));
+  const empty: Point[] = [];
+  for (let y = 0; y < gridSize.height; y++) {
+    for (let x = 0; x < gridSize.width; x++) {
+      if (!occupied.has(`${x},${y}`)) {
+        empty.push({ x, y });
+      }
+    }
+  }
+  if (empty.length === 0) return null;
+  return empty[Math.floor(Math.random() * empty.length)];
+}
+
+export function checkEating(
+  state: GameState,
+  gridSize: { width: number; height: number },
+): boolean {
+  const head = state.snake[0];
+  if (head.x !== state.food.x || head.y !== state.food.y) return false;
+  state.score += 10;
+  state.shouldGrow = true;
+  const newFood = spawnFood(state.snake, gridSize);
+  if (newFood !== null) {
+    state.food = newFood;
+  }
+  return true;
+}
