@@ -98,6 +98,21 @@ export function spawnFood(
   return empty[Math.floor(Math.random() * empty.length)];
 }
 
+export function handleDeath(state: GameState): GameState {
+  state.lives -= 1;
+
+  if (state.lives > 0) {
+    const { snake, direction } = resetSnake();
+    state.snake = snake;
+    state.direction = direction;
+    state.shouldGrow = false;
+  } else {
+    state.gameOver = true;
+  }
+
+  return state;
+}
+
 export function checkEating(
   state: GameState,
   gridSize: { width: number; height: number },
