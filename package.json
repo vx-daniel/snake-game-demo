@@ -9,7 +9,6 @@
     "start": "bun run src/index.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.6",
     "@types/bun": "latest",
     "typescript": "^5.9.3"
   }
